@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anchor Trading - Crypto Simulator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+      * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+      }
+
+      :root {
+          --primary: #4CC9F0;
+          --primary-dark: #3ab0d6;
+          --secondary: #F72585;
+          --dark: #0a0a2a;
+          --light: #ffffff;
+          --gray: #cccccc;
+          --dark-bg: rgba(10, 10, 42, 0.9);
+          --card-bg: rgba(255, 255, 255, 0.08);
+          --card-hover: rgba(255, 255, 255, 0.12);
+      }
+
+      body {
+          font-family: 'Montserrat', sans-serif;
+          background: linear-gradient(rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.9)),
+          url('https://i0.wp.com/blogs.cfainstitute.org/investor/files/2022/04/Crypto-Tokens-and-Crypto-Coins-What-Drives-Performance.png?fit=1200%2C697&ssl=1');
+          background-size: cover;
+          background-position: center;
+          background-attachment: fixed;
+          color: var(--light);
+          min-height: 100vh;
+          display: flex;
+          flex-direction: column;
+          line-height: 1.6;
+      }
+
+      .container {
+          max-width: 1200px;
+          margin: 0 auto;
+          padding: 0 20px;
+      }
+
+      /* Header Styles */
+      header {
+          padding: 20px 0;
+          position: fixed;
+          width: 100%;
+          top: 0;
+          z-index: 1000;
+          background: var(--dark-bg);
+          backdrop-filter: blur(15px);
+          border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+          transition: all 0.3s ease;
+      }
+
+      header.scrolled {
+          padding: 15px 0;
+          background: rgba(10, 10, 42, 0.95);
+          box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+      }
+
+      .header-content {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+      }
+
+      .logo {
+          font-size: 28px;
+          font-weight: 700;
+          color: var(--light);
+          letter-spacing: 0.5px;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+      }
+
+      .logo span {
+          color: var(--primary);
+      }
+
+      .logo i {
+          font-size: 24px;
+          color: var(--primary);
+      }
+
+      nav ul {
+          display: flex;
+          list-style: none;
+          align-items: center;
+          height: 100%;
+      }
+
+      nav ul li {
+          margin-left: 35px;
+          position: relative;
+          display: flex;
+          align-items: center;
+      }
+
+      nav ul li a {
+          color: var(--light);
+          text-decoration: none;
+          font-weight: 500;
+          transition: color 0.3s;
+          font-size: 16px;
+          letter-spacing: 0.5px;
+          padding: 8px 0;
+          display: flex;
+          align-items: center;
+          height: 100%;
+      }
+
+      nav ul li a:hover, nav ul li a.active {
+          color: var(--primary);
+      }
+
+      nav ul li a::after {
+          content: '';
+          position: absolute;
+          bottom: 0;
+          left: 0;
+          width: 0;
+          height: 2px;
+          background: var(--primary);
+          transition: width 0.3s ease;
+      }
+
+      nav ul li a:hover::after, nav ul li a.active::after {
+          width: 100%;
+      }
+
+      .auth-buttons {
+          display: flex;
+          gap: 15px;
+          align-items: center;
+      }
+
+      .btn {
+          padding: 10px 25px;
+          border-radius: 6px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.3s;
+          border: none;
+          font-size: 15px;
+          font-family: 'Montserrat', sans-serif;
+          letter-spacing: 0.5px;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+      }
+
+      .btn-outline {
+          background: transparent;
+          border: 2px solid var(--primary);
+          color: var(--primary);
+      }
+
+      .btn-outline:hover {
+          background: var(--primary);
+          color: var(--dark);
+          transform: translateY(-2px);
+          box-shadow: 0 5px 15px rgba(76, 201, 240, 0.3);
+      }
+
+      .btn-primary {
+          background: var(--primary);
+          color: var(--dark);
+      }
+
+      .btn-primary:hover {
+          background: var(--primary-dark);
+          transform: translateY(-2px);
+          box-shadow: 0 5px 15px rgba(76, 201, 240, 0.4);
+      }
+
+      .btn-secondary {
+          background: var(--secondary);
+          color: var(--light);
+      }
+
+      .btn-secondary:hover {
+          background: #d81b6f;
+          transform: translateY(-2px);
+          box-shadow: 0 5px 15px rgba(247, 37, 133, 0.4);
+      }
+
+      /* Page Content */
+      .page-content {
+          margin-top: 100px;
+          padding: 40px 0;
+          flex: 1;
+      }
+
+      /* Hero Section */
+      .hero {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          text-align: center;
+          padding: 150px 0 100px;
+          min-height: 80vh;
+          position: relative;
+      }
+
+      .hero::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: radial-gradient(circle at center, rgba(76, 201, 240, 0.1) 0%, transparent 70%);
+          z-index: -1;
+      }
+
+      .hero-content {
+          max-width: 800px;
+          animation: fadeInUp 1s ease;
+      }
+
+      @keyframes fadeInUp {
+          from {
+              opacity: 0;
+              transform: translateY(30px);
+          }
+          to {
+              opacity: 1;
+              transform: translateY(0);
+          }
+      }
+
+      .hero h1 {
+          font-size: 60px;
+          margin-bottom: 20px;
+          line-height: 1.1;
+          font-weight: 800;
+          letter-spacing: 1px;
+          background: linear-gradient(to right, var(--light) 0%, var(--primary) 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+      }
+
+      .hero h1 span {
+          color: var(--primary);
+      }
+
+      .tagline {
+          font-size: 24px;
+          margin-bottom: 30px;
+          color: var(--light);
+          letter-spacing: 1px;
+          font-weight: 400;
+          display: flex;
+          justify-content: center;
+          gap: 15px;
+          flex-wrap: wrap;
+      }
+
+      .tagline span {
+          color: var(--primary);
+          font-weight: 600;
+      }
+
+      .description {
+          font-size: 18px;
+          margin-bottom: 40px;
+          color: var(--gray);
+          line-height: 1.7;
+          max-width: 600px;
+          margin-left: auto;
+          margin-right: auto;
+          font-weight: 300;
+      }
+
+      .hero-buttons {
+          display: flex;
+          gap: 20px;
+          justify-content: center;
+          margin-top: 40px;
+      }
+
+      .hero-btn {
+          padding: 16px 40px;
+          border-radius: 8px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.3s;
+          border: none;
+          font-size: 16px;
+          font-family: 'Montserrat', sans-serif;
+          letter-spacing: 0.5px;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+      }
+
+      .hero-btn-primary {
+          background: var(--primary);
+          color: var(--dark);
+          box-shadow: 0 4px 14px 0 rgba(76, 201, 240, 0.4);
+      }
+
+      .hero-btn-primary:hover {
+          background: var(--primary-dark);
+          transform: translateY(-3px);
+          box-shadow: 0 10px 25px rgba(76, 201, 240, 0.5);
+      }
+
+      .hero-btn-outline {
+          background: transparent;
+          border: 2px solid var(--light);
+          color: var(--light);
+      }
+
+      .hero-btn-outline:hover {
+          background: rgba(255, 255, 255, 0.1);
+          transform: translateY(-3px);
+          box-shadow: 0 10px 25px rgba(255, 255, 255, 0.1);
+      }
+
+      /* Login/Signup Modal */
+      .modal-overlay {
+          display: none;
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: rgba(0, 0, 0, 0.85);
+          z-index: 2000;
+          justify-content: center;
+          align-items: center;
+          padding: 20px;
+          animation: fadeIn 0.3s ease;
+      }
+
+      @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+      }
+
+      .modal-overlay.active {
+          display: flex;
+      }
+
+      .auth-container {
+          background: var(--dark-bg);
+          border-radius: 20px;
+          box-shadow: 0 25px 80px rgba(0, 0, 0, 0.6);
+          overflow: hidden;
+          max-width: 1000px;
+          width: 100%;
+          display: flex;
+          max-height: 90vh;
+          overflow-y: auto;
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          animation: scaleIn 0.4s ease;
+      }
+
+      @keyframes scaleIn {
+          from { transform: scale(0.9); opacity: 0; }
+          to { transform: scale(1); opacity: 1; }
+      }
+
+      .auth-info-section {
+          background: linear-gradient(135deg, rgba(76, 201, 240, 0.15) 0%, var(--dark) 100%);
+          color: var(--light);
+          padding: 60px 40px;
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          position: relative;
+          overflow: hidden;
+      }
+
+      .auth-info-section::before {
+          content: '';
+          position: absolute;
+          top: -50%;
+          right: -50%;
+          width: 100%;
+          height: 200%;
+          background: radial-gradient(circle, rgba(76, 201, 240, 0.1) 0%, transparent 70%);
+          z-index: 0;
+      }
+
+      .auth-info-section > * {
+          position: relative;
+          z-index: 1;
+      }
+
+      .auth-info-section h1 {
+          font-size: 2.5em;
+          margin-bottom: 20px;
+          font-weight: 700;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+      }
+
+      .auth-info-section p {
+          font-size: 1.1em;
+          line-height: 1.6;
+          opacity: 0.95;
+      }
+
+      .feature {
+          display: flex;
+          align-items: center;
+          margin: 15px 0;
+          padding: 10px 0;
+      }
+
+      .feature i {
+          font-size: 1.5em;
+          margin-right: 15px;
+          color: var(--primary);
+          width: 30px;
+          text-align: center;
+      }
+
+      .auth-form-section {
+          padding: 60px 40px;
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+      }
+
+      .form-header {
+          margin-bottom: 30px;
+      }
+
+      .form-header h2 {
+          color: var(--light);
+          font-size: 2.2em;
+          margin-bottom: 10px;
+          font-weight: 700;
+      }
+
+      .form-header p {
+          color: var(--gray);
+          font-size: 1em;
+      }
+
+      .form-group {
+          margin-bottom: 25px;
+          position: relative;
+      }
+
+      .form-group label {
+          display: block;
+          margin-bottom: 8px;
+          color: var(--light);
+          font-weight: 500;
+          font-size: 0.95em;
+      }
+
+      .form-group input {
+          width: 100%;
+          padding: 14px 16px;
+          border: 2px solid rgba(255, 255, 255, 0.15);
+          border-radius: 8px;
+          font-size: 1em;
+          transition: all 0.3s;
+          background: rgba(255, 255, 255, 0.07);
+          color: var(--light);
+          font-family: 'Montserrat', sans-serif;
+      }
+
+      .form-group input:focus {
+          outline: none;
+          border-color: var(--primary);
+          background: rgba(255, 255, 255, 0.1);
+          box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.2);
+      }
+
+      .form-group input::placeholder {
+          color: rgba(255, 255, 255, 0.5);
+      }
+
+      .error-message {
+          color: #ff6b6b;
+          font-size: 0.85em;
+          margin-top: 5px;
+          display: none;
+      }
+
+      .error-message.show {
+          display: block;
+      }
+
+      .auth-btn {
+          width: 100%;
+          padding: 16px;
+          background: var(--primary);
+          color: var(--dark);
+          border: none;
+          border-radius: 8px;
+          font-size: 1.05em;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.3s;
+          font-family: 'Montserrat', sans-serif;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          margin-top: 10px;
+      }
+
+      .auth-btn:hover {
+          background: var(--primary-dark);
+          transform: translateY(-2px);
+          box-shadow: 0 10px 25px rgba(76, 201, 240, 0.4);
+      }
+
+      .auth-btn:active {
+          transform: translateY(0);
+      }
+
+      .switch-form {
+          text-align: center;
+          margin-top: 20px;
+          color: var(--gray);
+          font-size: 0.95em;
+      }
+
+      .switch-form a {
+          color: var(--primary);
+          text-decoration: none;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.3s;
+      }
+
+      .switch-form a:hover {
+          text-decoration: underline;
+          color: var(--primary-dark);
+      }
+
+      .success-message {
+          background: rgba(76, 201, 240, 0.2);
+          color: var(--primary);
+          padding: 14px;
+          border-radius: 8px;
+          margin-bottom: 20px;
+          display: none;
+          border: 1px solid rgba(76, 201, 240, 0.5);
+          text-align: center;
+      }
+
+      .success-message.show {
+          display: block;
+          animation: fadeIn 0.5s ease;
+      }
+
+      .auth-dashboard {
+          display: none;
+          text-align: center;
+          padding: 20px;
+      }
+
+      .auth-dashboard.active {
+          display: block;
+          animation: fadeIn 0.5s ease;
+      }
+
+      .auth-dashboard h2 {
+          color: var(--light);
+          margin-bottom: 20px;
+          font-size: 2.2em;
+          font-weight: 700;
+      }
+
+      .auth-dashboard p {
+          color: var(--gray);
+          font-size: 1.1em;
+          margin-bottom: 30px;
+      }
+
+      .logout-btn {
+          background: #ff6b6b;
+          width: auto;
+          padding: 14px 30px;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+      }
+
+      .logout-btn:hover {
+          background: #ff5252;
+          box-shadow: 0 10px 25px rgba(255, 107, 107, 0.4);
+      }
+
+      .close-modal {
+          position: absolute;
+          top: 25px;
+          right: 25px;
+          background: rgba(255, 255, 255, 0.1);
+          border: none;
+          color: var(--light);
+          font-size: 24px;
+          cursor: pointer;
+          z-index: 2001;
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: all 0.3s;
+      }
+
+      .close-modal:hover {
+          background: rgba(255, 255, 255, 0.2);
+          transform: rotate(90deg);
+      }
+
+      /* Dashboard Page Styles */
+      .dashboard-section {
+          padding: 40px 0;
+          text-align: center;
+      }
+
+      .dashboard-content {
+          max-width: 800px;
+          margin: 0 auto;
+      }
+
+      .dashboard-card {
+          background: var(--card-bg);
+          border-radius: 15px;
+          padding: 60px 40px;
+          border: 1px solid rgba(255, 255, 255, 0.05);
+          box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+          margin-top: 40px;
+      }
+
+      .dashboard-icon {
+          font-size: 80px;
+          color: var(--primary);
+          margin-bottom: 30px;
+      }
+
+      .dashboard-title {
+          font-size: 32px;
+          margin-bottom: 20px;
+          font-weight: 700;
+      }
+
+      .dashboard-description {
+          color: var(--gray);
+          font-size: 18px;
+          margin-bottom: 40px;
+          line-height: 1.7;
+      }
+
+      .connect-wallet-btn {
+          padding: 18px 50px;
+          font-size: 18px;
+          background: var(--primary);
+          color: var(--dark);
+          border: none;
+          border-radius: 10px;
+          font-weight: 700;
+          cursor: pointer;
+          transition: all 0.3s;
+          display: inline-flex;
+          align-items: center;
+          gap: 12px;
+          box-shadow: 0 10px 25px rgba(76, 201, 240, 0.4);
+      }
+
+      .connect-wallet-btn:hover {
+          background: var(--primary-dark);
+          transform: translateY(-3px);
+          box-shadow: 0 15px 30px rgba(76, 201, 240, 0.5);
+      }
+
+      /* About Page Styles */
+      .about-section {
+          padding: 40px 0;
+      }
+
+      .about-content {
+          display: flex;
+          align-items: center;
+          gap: 60px;
+          margin-bottom: 80px;
+      }
+
+      .about-text {
+          flex: 1;
+      }
+
+      .about-image {
+          flex: 1;
+          border-radius: 15px;
+          overflow: hidden;
+          box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+          transition: transform 0.5s ease;
+      }
+
+      .about-image:hover {
+          transform: translateY(-10px);
+      }
+
+      .about-image img {
+          width: 100%;
+          height: auto;
+          display: block;
+          transition: transform 0.5s ease;
+      }
+
+      .about-image:hover img {
+          transform: scale(1.05);
+      }
+
+      .section-title {
+          font-size: 42px;
+          margin-bottom: 40px;
+          font-weight: 800;
+          letter-spacing: 1px;
+          text-align: center;
+          background: linear-gradient(to right, var(--light) 0%, var(--primary) 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+      }
+
+      .section-title span {
+          color: var(--primary);
+      }
+
+      .section-subtitle {
+          font-size: 24px;
+          margin-bottom: 25px;
+          color: var(--primary);
+          font-weight: 700;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+      }
+
+      .team {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 30px;
+          margin-top: 60px;
+      }
+
+      .team-member {
+          background: var(--card-bg);
+          border-radius: 15px;
+          padding: 30px 20px;
+          text-align: center;
+          transition: all 0.4s ease;
+          border: 1px solid rgba(255, 255, 255, 0.05);
+          position: relative;
+          overflow: hidden;
+      }
+
+      .team-member::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 5px;
+          background: linear-gradient(to right, var(--primary), var(--secondary));
+      }
+
+      .team-member:hover {
+          transform: translateY(-15px);
+          background: var(--card-hover);
+          box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      }
+
+      .member-image {
+          width: 120px;
+          height: 120px;
+          border-radius: 50%;
+          margin: 0 auto 20px;
+          overflow: hidden;
+          border: 3px solid var(--primary);
+          box-shadow: 0 10px 20px rgba(76, 201, 240, 0.3);
+          transition: all 0.4s ease;
+      }
+
+      .team-member:hover .member-image {
+          transform: scale(1.1);
+          border-color: var(--secondary);
+      }
+
+      .member-image img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+      }
+
+      .member-name {
+          font-size: 20px;
+          margin-bottom: 8px;
+          font-weight: 700;
+      }
+
+      .member-role {
+          color: var(--primary);
+          margin-bottom: 15px;
+          font-weight: 600;
+          font-size: 15px;
+      }
+
+      /* Contact Page Styles */
+      .contact-section {
+          padding: 40px 0;
+      }
+
+      .contact-content {
+          display: flex;
+          gap: 60px;
+      }
+
+      .contact-info {
+          flex: 1;
+      }
+
+      .contact-form {
+          flex: 1;
+          background: var(--card-bg);
+          padding: 50px 40px;
+          border-radius: 15px;
+          border: 1px solid rgba(255, 255, 255, 0.05);
+          box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      }
+
+      .contact-methods {
+          margin-top: 40px;
+      }
+
+      .contact-method {
+          display: flex;
+          align-items: center;
+          margin-bottom: 30px;
+          padding: 20px;
+          background: var(--card-bg);
+          border-radius: 10px;
+          transition: all 0.3s ease;
+      }
+
+      .contact-method:hover {
+          background: var(--card-hover);
+          transform: translateX(10px);
+      }
+
+      .contact-icon {
+          width: 60px;
+          height: 60px;
+          background: rgba(76, 201, 240, 0.2);
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-right: 20px;
+          font-size: 24px;
+          color: var(--primary);
+      }
+
+      .contact-details h3 {
+          font-size: 18px;
+          margin-bottom: 5px;
+          font-weight: 600;
+      }
+
+      .contact-details p {
+          color: var(--gray);
+      }
+
+      .form-group textarea {
+          width: 100%;
+          padding: 14px 16px;
+          border: 2px solid rgba(255, 255, 255, 0.15);
+          border-radius: 8px;
+          font-size: 1em;
+          transition: all 0.3s;
+          background: rgba(255, 255, 255, 0.07);
+          color: var(--light);
+          font-family: 'Montserrat', sans-serif;
+          height: 150px;
+          resize: vertical;
+      }
+
+      .form-group textarea:focus {
+          outline: none;
+          border-color: var(--primary);
+          background: rgba(255, 255, 255, 0.1);
+          box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.2);
+      }
+
+      .form-group textarea::placeholder {
+          color: rgba(255, 255, 255, 0.5);
+      }
+
+      .submit-btn {
+          width: 100%;
+          padding: 16px;
+          background: var(--primary);
+          color: var(--dark);
+          border: none;
+          border-radius: 8px;
+          font-size: 1.05em;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.3s;
+          font-family: 'Montserrat', sans-serif;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          margin-top: 10px;
+      }
+
+      .submit-btn:hover {
+          background: var(--primary-dark);
+          transform: translateY(-2px);
+          box-shadow: 0 10px 25px rgba(76, 201, 240, 0.4);
+      }
+
+      /* App Info Section */
+      .app-info {
+          padding: 100px 0;
+          background: var(--dark-bg);
+          position: relative;
+      }
+
+      .app-info::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: radial-gradient(circle at 30% 20%, rgba(76, 201, 240, 0.1) 0%, transparent 50%);
+          z-index: 0;
+      }
+
+      .app-info > .container {
+          position: relative;
+          z-index: 1;
+      }
+
+      .features {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+          gap: 40px;
+      }
+
+      .feature-card {
+          background: var(--card-bg);
+          border-radius: 15px;
+          padding: 50px 30px;
+          text-align: center;
+          transition: all 0.4s ease;
+          border: 1px solid rgba(255, 255, 255, 0.05);
+          position: relative;
+          overflow: hidden;
+      }
+
+      .feature-card::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 5px;
+          background: linear-gradient(to right, var(--primary), var(--secondary));
+      }
+
+      .feature-card:hover {
+          transform: translateY(-15px);
+          background: var(--card-hover);
+          box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+      }
+
+      .feature-icon {
+          font-size: 50px;
+          margin-bottom: 25px;
+          color: var(--primary);
+          transition: all 0.4s ease;
+      }
+
+      .feature-card:hover .feature-icon {
+          transform: scale(1.2);
+          color: var(--secondary);
+      }
+
+      .feature-title {
+          font-size: 24px;
+          margin-bottom: 20px;
+          font-weight: 700;
+      }
+
+      .feature-description {
+          color: var(--gray);
+          font-size: 16px;
+          line-height: 1.7;
+      }
+
+      /* How It Works Section */
+      .how-it-works {
+          padding: 100px 0;
+          background: rgba(0, 0, 0, 0.7);
+          position: relative;
+      }
+
+      .how-it-works::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: radial-gradient(circle at 70% 20%, rgba(247, 37, 133, 0.1) 0%, transparent 50%);
+          z-index: 0;
+      }
+
+      .how-it-works > .container {
+          position: relative;
+          z-index: 1;
+      }
+
+      .steps {
+          display: flex;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          margin-top: 60px;
+      }
+
+      .step {
+          flex: 1;
+          min-width: 250px;
+          text-align: center;
+          padding: 0 20px;
+          margin-bottom: 40px;
+          position: relative;
+      }
+
+      .step:not(:last-child)::after {
+          content: '';
+          position: absolute;
+          top: 60px;
+          right: -10px;
+          width: 40px;
+          height: 2px;
+          background: var(--primary);
+          opacity: 0.5;
+      }
+
+      .step-number {
+          display: inline-flex;
+          width: 70px;
+          height: 70px;
+          background: var(--primary);
+          color: var(--dark);
+          border-radius: 50%;
+          align-items: center;
+          justify-content: center;
+          font-size: 28px;
+          font-weight: 800;
+          margin-bottom: 25px;
+          box-shadow: 0 10px 20px rgba(76, 201, 240, 0.3);
+          transition: all 0.4s ease;
+      }
+
+      .step:hover .step-number {
+          transform: scale(1.1);
+          background: var(--secondary);
+      }
+
+      .step-title {
+          font-size: 22px;
+          margin-bottom: 20px;
+          font-weight: 700;
+      }
+
+      .step-description {
+          color: var(--gray);
+          font-size: 16px;
+          line-height: 1.7;
+      }
+
+      /* Footer */
+      footer {
+          padding: 40px 0;
+          text-align: center;
+          border-top: 1px solid rgba(255, 255, 255, 0.1);
+          background: var(--dark-bg);
+          margin-top: auto;
+      }
+
+      footer p {
+          color: var(--gray);
+          font-size: 14px;
+      }
+
+      /* Mobile Responsiveness */
+      @media (max-width: 768px) {
+          .header-content {
+              flex-direction: column;
+              gap: 20px;
+          }
+
+          nav ul {
+              justify-content: center;
+              flex-wrap: wrap;
+          }
+
+          nav ul li {
+              margin: 0 15px 10px;
+          }
+
+          .hero {
+              padding: 120px 0 60px;
+          }
+
+          .hero h1 {
+              font-size: 42px;
+          }
+
+          .tagline {
+              font-size: 20px;
+          }
+
+          .description {
+              font-size: 16px;
+          }
+
+          .hero-buttons {
+              flex-direction: column;
+              align-items: center;
+          }
+
+          .hero-btn {
+              width: 220px;
+          }
+
+          .section-title {
+              font-size: 32px;
+          }
+
+          .about-content, .contact-content {
+              flex-direction: column;
+          }
+
+          .steps {
+              flex-direction: column;
+              align-items: center;
+          }
+
+          .step {
+              max-width: 400px;
+          }
+
+          .step:not(:last-child)::after {
+              display: none;
+          }
+
+          .auth-container {
+              flex-direction: column;
+          }
+
+          .auth-info-section {
+              padding: 40px 30px;
+          }
+
+          .auth-form-section {
+              padding: 40px 30px;
+          }
+      }
+
+      /* Page Navigation */
+      .page {
+          display: none;
+      }
+
+      .page.active {
+          display: block;
+      }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.min.js"></script>
+</head>
+<body>
+<header>
+  <div class="container">
+    <div class="header-content">
+      <div class="logo" id="homeLink">
+        <i class="fas fa-anchor"></i>
+        Anchor<span>Trading</span>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="#" class="nav-link" data-page="home">Home</a></li>
+          <li><a href="#" class="nav-link" data-page="about">About</a></li>
+          <li><a href="#" class="nav-link" data-page="contact">Contact Us</a></li>
+          <!-- Dashboard link will be added dynamically when user is logged in -->
+        </ul>
+      </nav>
+      <div class="auth-buttons" id="authButtons">
+        <!-- These buttons will be replaced with Sign Out when logged in -->
+        <button class="btn btn-outline" id="loginBtn">
+          <i class="fas fa-sign-in-alt"></i>LOGIN
+        </button>
+        <button class="btn btn-primary" id="signupBtn">
+          <i class="fas fa-user-plus"></i>SIGN UP
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Home Page -->
+<div class="page active" id="home">
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <h1>Anchor <span>Trading.</span></h1>
+        <p class="tagline">Fast. <span>Simple.</span> Secure.</p>
+        <p class="description">Experience the future of cryptocurrency trading with our realistic simulator. Practice your trading strategies risk-free before investing real money.</p>
+        <div class="hero-buttons">
+          <button class="hero-btn hero-btn-primary" id="heroLoginBtn">
+            <i class="fas fa-sign-in-alt"></i>LOGIN
+          </button>
+          <button class="hero-btn hero-btn-outline" id="heroSignupBtn">
+            <i class="fas fa-user-plus"></i>SIGN UP
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="app-info">
+    <div class="container">
+      <h2 class="section-title">Why Choose <span>Anchor Trading?</span></h2>
+      <div class="features">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+          <h3 class="feature-title">Lightning Fast</h3>
+          <p class="feature-description">Execute trades in milliseconds with our high-performance trading engine. Experience real-time market data and instant order execution.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+          <h3 class="feature-title">Bank-Level Security</h3>
+          <p class="feature-description">Your data and simulated funds are protected with enterprise-grade encryption and security protocols.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+          <h3 class="feature-title">Real Market Data</h3>
+          <p class="feature-description">Trade with real historical and live market data across all major cryptocurrencies and trading pairs.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how-it-works">
+    <div class="container">
+      <h2 class="section-title">How It <span>Works</span></h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-number">1</div>
+          <h3 class="step-title">Create Account</h3>
+          <p class="step-description">Sign up for free and get access to our trading simulator with $10,000 in virtual funds.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <h3 class="step-title">Learn & Practice</h3>
+          <p class="step-description">Use our educational resources and practice trading with no financial risk.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <h3 class="step-title">Develop Strategy</h3>
+          <p class="step-description">Test different trading strategies and analyze your performance with detailed analytics.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">4</div>
+          <h3 class="step-title">Trade Confidently</h3>
+          <p class="step-description">When you're ready, transition to real trading with the skills and confidence you've built.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Dashboard Page -->
+<div class="page" id="dashboard">
+  <div class="page-content">
+    <div class="container">
+      <div class="dashboard-section">
+        <h2 class="section-title">Trading <span>Dashboard</span></h2>
+        <p class="description" style="text-align: center; max-width: 700px; margin: 0 auto 50px;">Welcome to your trading dashboard. Connect your wallet to start trading with virtual funds.</p>
+
+        <div class="dashboard-card">
+          <div class="dashboard-icon">
+            <i class="fas fa-wallet"></i>
+          </div>
+          <h3 class="dashboard-title">Connect Your Wallet</h3>
+          <p class="dashboard-description">To start trading with your virtual funds, connect your crypto wallet. This will allow you to access the trading platform and manage your portfolio.</p>
+          <button class="connect-wallet-btn" id="connectWalletBtn">
+            <i class="fas fa-plug"></i>Connect Wallet
+          </button>
+          <div id="walletSection" style="display:none; margin-top: 30px; text-align:left;">
+            <div style="display:flex; gap:20px; flex-wrap:wrap;">
+              <div style="background: var(--card-bg); padding: 16px 20px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); min-width: 280px;">
+                <div style="color: var(--gray); font-size: 14px;">Address</div>
+                <div id="walletAddress" style="font-weight:700; word-break: break-all;">-</div>
+              </div>
+              <div style="background: var(--card-bg); padding: 16px 20px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); min-width: 180px;">
+                <div style="color: var(--gray); font-size: 14px;">Balance (ETH)</div>
+                <div id="walletBalance" style="font-weight:700;">0.0</div>
+              </div>
+              <div style="background: var(--card-bg); padding: 16px 20px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); min-width: 180px;">
+                <div style="color: var(--gray); font-size: 14px;">Tx Count</div>
+                <div id="txCount" style="font-weight:700;">0</div>
+              </div>
+            </div>
+            <div style="margin-top: 30px;">
+              <h4 class="section-subtitle" style="margin:0 0 16px 0;"><i class="fas fa-paper-plane"></i>Send ETH via Contract</h4>
+              <form id="sendForm" style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end;">
+                <div class="form-group" style="margin:0; min-width:280px;">
+                  <label for="toAddress">To Address</label>
+                  <input type="text" id="toAddress" placeholder="0x..." required>
+                </div>
+                <div class="form-group" style="margin:0; min-width:160px;">
+                  <label for="amountEth">Amount (ETH)</label>
+                  <input type="number" id="amountEth" placeholder="0.01" step="0.0001" min="0" required>
+                </div>
+                <div class="form-group" style="margin:0; min-width:220px;">
+                  <label for="txDesc">Description</label>
+                  <input type="text" id="txDesc" placeholder="Payment for ..." required>
+                </div>
+                <button type="submit" class="btn btn-secondary" id="sendBtn"><i class="fas fa-paper-plane"></i>Send</button>
+              </form>
+              <div id="sendStatus" class="success-message" style="margin-top:12px;"></div>
+            </div>
+            <div style="margin-top: 30px;">
+              <h4 class="section-subtitle" style="margin:0 0 16px 0;"><i class="fas fa-history"></i>Transaction History</h4>
+              <div id="txList" style="display:grid; gap:12px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- About Page -->
+<div class="page" id="about">
+  <div class="page-content">
+    <div class="container">
+      <div class="about-section">
+        <h2 class="section-title">About <span>Anchor Trading</span></h2>
+
+        <div class="about-content">
+          <div class="about-text">
+            <h3 class="section-subtitle"><i class="fas fa-bullseye"></i>Our Mission</h3>
+            <p class="description">Anchor Trading was founded with a simple mission: to democratize cryptocurrency trading education. We believe that everyone should have the opportunity to learn how to trade cryptocurrencies without risking their hard-earned money.</p>
+            <p class="description">Our platform provides a realistic trading environment where beginners can learn the fundamentals and experienced traders can test new strategies in a risk-free setting.</p>
+          </div>
+          <div class="about-image">
+            <img src="https://images.ctfassets.net/sygt3q11s4a9/1X4Zlt64d0faliZ7x9NhDl/3e5eda80061949d517708d6160b76449/V2_ETHBanner_Blog.png" alt="Crypto Trading">
+          </div>
+        </div>
+
+        <div class="about-content">
+          <div class="about-image">
+            <img src="https://img.freepik.com/premium-vector/physical-golden-ethereum-coin-with-wireframe-chain-blockchain-concept_127544-1068.jpg" alt="Our Technology">
+          </div>
+          <div class="about-text">
+            <h3 class="section-subtitle"><i class="fas fa-cogs"></i>Our Technology</h3>
+            <p class="description">We've built our platform using cutting-edge technology that simulates real market conditions with incredible accuracy. Our trading engine processes millions of data points in real-time to give you the most authentic trading experience possible.</p>
+            <p class="description">All trading data is sourced from actual cryptocurrency exchanges, ensuring that the market movements you see on our platform reflect what's happening in the real world.</p>
+          </div>
+        </div>
+
+        <h3 class="section-subtitle" style="text-align: center; margin-top: 60px;"><i class="fas fa-users"></i>Meet Our Team</h3>
+        <div class="team">
+          <div class="team-member">
+            <div class="member-image">
+              <img src="C:\Users\USER\Downloads\h.png" alt="Hazem Massoud" data-enlarge-src="C:\Users\USER\Downloads\IMG_3096.jpeg" class="enlargeable-image">
+            </div>
+            <h4 class="member-name">Hazem Massoud</h4>
+            <p class="member-role">Front-end Developer</p>
+            <p class="feature-description">Specialized in creating responsive and interactive user interfaces with modern web technologies.</p>
+          </div>
+
+          <div class="team-member">
+            <div class="member-image">
+              <img src="C:\Users\USER\Downloads\Untitled design.png" alt="Adarshpreet Singh" data-enlarge-src="C:\Users\USER\Downloads\IMG_3095.jpeg" class="enlargeable-image">
+            </div>
+            <h4 class="member-name">Adarshpreet Singh</h4>
+            <p class="member-role">Back-end Developer</p>
+            <p class="feature-description">Expert in server-side architecture, database design, and API development for scalable applications.</p>
+          </div>
+
+          <div class="team-member">
+            <div class="member-image">
+              <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&q=80" alt="Ishan Mishra" class="enlargeable-image">
+            </div>
+            <h4 class="member-name">Ishan Mishra</h4>
+            <p class="member-role">Front-end Developer</p>
+            <p class="feature-description">Focused on user experience design and implementing modern HTML frameworks for web applications.</p>
+          </div>
+
+          <div class="team-member">
+            <div class="member-image">
+              <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&q=80" alt="Arkajit Paul" class="enlargeable-image">
+            </div>
+            <h4 class="member-name">Arkajit Paul</h4>
+            <p class="member-role">Back-end Developer</p>
+            <p class="feature-description">Specialized in cloud infrastructure, microservices, and ensuring system reliability and performance.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Image Modal -->
+<div class="modal-overlay" id="imageModal" style="display: none;">
+  <button class="close-modal" id="closeImageModal">&times;</button>
+  <div class="enlarged-image-container">
+    <img id="enlargedImage" src="" alt="Enlarged team member photo">
+  </div>
+</div>
+
+<style>
+    .enlargeable-image {
+        cursor: pointer;
+        transition: transform 0.3s ease;
+    }
+
+    .enlargeable-image:hover {
+        transform: scale(1.05);
+    }
+
+    .enlarged-image-container {
+        max-width: 90%;
+        max-height: 90%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    #enlargedImage {
+        max-width: 100%;
+        max-height: 100%;
+        border-radius: 10px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    #imageModal {
+        background: rgba(0, 0, 0, 0.95);
+        z-index: 3000;
+    }
+
+    #imageModal .close-modal {
+        background: rgba(255, 255, 255, 0.2);
+        z-index: 3001;
+    }
+</style>
+
+<script>
+  // Image enlargement functionality
+  document.addEventListener('DOMContentLoaded', function() {
+    const enlargeableImages = document.querySelectorAll('.enlargeable-image');
+    const imageModal = document.getElementById('imageModal');
+    const enlargedImage = document.getElementById('enlargedImage');
+    const closeImageModal = document.getElementById('closeImageModal');
+
+    // Open modal when image is clicked
+    enlargeableImages.forEach(img => {
+      img.addEventListener('click', function() {
+        // Use the data-enlarge-src attribute if available, otherwise use the current src
+        const enlargeSrc = this.getAttribute('data-enlarge-src') || this.src;
+        enlargedImage.src = enlargeSrc;
+        enlargedImage.alt = this.alt;
+        imageModal.style.display = 'flex';
+        document.body.style.overflow = 'hidden'; // Prevent scrolling
+      });
+    });
+
+    // Close modal
+    closeImageModal.addEventListener('click', function() {
+      imageModal.style.display = 'none';
+      document.body.style.overflow = 'auto'; // Re-enable scrolling
+    });
+
+    // Close modal when clicking outside the image
+    imageModal.addEventListener('click', function(e) {
+      if (e.target === imageModal) {
+        imageModal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+      }
+    });
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && imageModal.style.display === 'flex') {
+        imageModal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+      }
+    });
+  });
+</script>
+
+<!-- Contact Page -->
+<div class="page" id="contact">
+  <div class="page-content">
+    <div class="container">
+      <div class="contact-section">
+        <h2 class="section-title">Contact <span>Us</span></h2>
+        <p class="description" style="text-align: center; max-width: 700px; margin: 0 auto 50px;">Have questions or need support? We're here to help. Reach out to our team and we'll get back to you as soon as possible.</p>
+
+        <div class="contact-content">
+          <div class="contact-info">
+            <h3 class="section-subtitle"><i class="fas fa-envelope-open-text"></i>Get In Touch</h3>
+            <p class="description">Our team is available to answer any questions you might have about our platform, features, or how to get started with crypto trading simulation.</p>
+
+            <div class="contact-methods">
+              <div class="contact-method">
+                <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+                <div class="contact-details">
+                  <h3>Our Office</h3>
+                  <p>123 Crypto Street, Digital District<br>San Francisco, CA 94105</p>
+                </div>
+              </div>
+
+              <div class="contact-method">
+                <div class="contact-icon"><i class="fas fa-phone"></i></div>
+                <div class="contact-details">
+                  <h3>Phone</h3>
+                  <p>+1 (555) 123-4567</p>
+                </div>
+              </div>
+
+              <div class="contact-method">
+                <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+                <div class="contact-details">
+                  <h3>Email</h3>
+                  <p>support@anchortrading.com</p>
+                </div>
+              </div>
+
+              <div class="contact-method">
+                <div class="contact-icon"><i class="fas fa-clock"></i></div>
+                <div class="contact-details">
+                  <h3>Business Hours</h3>
+                  <p>Monday - Friday: 9am - 6pm PST<br>Weekend: 10am - 4pm PST</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="contact-form">
+            <h3 class="section-subtitle"><i class="fas fa-paper-plane"></i>Send Us a Message</h3>
+            <form id="contactForm">
+              <div class="form-group">
+                <label for="name">Your Name</label>
+                <input type="text" id="name" placeholder="Enter your name" required>
+              </div>
+
+              <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" placeholder="Enter your email" required>
+              </div>
+
+              <div class="form-group">
+                <label for="subject">Subject</label>
+                <input type="text" id="subject" placeholder="What is this regarding?" required>
+              </div>
+
+              <div class="form-group">
+                <label for="message">Message</label>
+                <textarea id="message" placeholder="How can we help you?" required></textarea>
+              </div>
+
+              <button type="submit" class="submit-btn">
+                <i class="fas fa-paper-plane"></i>Send Message
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Login/Signup Modal -->
+<div class="modal-overlay" id="authModal">
+  <button class="close-modal" id="closeModal">&times;</button>
+  <div class="auth-container">
+    <div class="auth-info-section">
+      <h1><i class="fas fa-anchor"></i>Anchor Trading</h1>
+      <p style="margin-bottom: 30px;">The future of secure crypto trading simulation powered by realistic market data.</p>
+      <div class="feature"><i class="fas fa-user-shield"></i>Privacy-first architecture</div>
+      <div class="feature"><i class="fas fa-database"></i>Real market data simulation</div>
+      <div class="feature"><i class="fas fa-bolt"></i>Lightning-fast trading engine</div>
+      <div class="feature"><i class="fas fa-graduation-cap"></i>Risk-free learning environment</div>
+    </div>
+
+    <div class="auth-form-section">
+      <!-- Sign In Form -->
+      <form id="signInForm" class="auth-form">
+        <div class="form-header">
+          <h2>Welcome Back</h2>
+          <p>Sign in to your Anchor Trading account</p>
+        </div>
+
+        <div class="success-message" id="signInSuccess"></div>
+
+        <div class="form-group">
+          <label for="signInEmail">Email Address</label>
+          <input type="email" id="signInEmail" placeholder="you@example.com" required>
+          <div class="error-message" id="signInEmailError"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="signInPassword">Password</label>
+          <input type="password" id="signInPassword" placeholder="Enter your password" required>
+          <div class="error-message" id="signInPasswordError"></div>
+        </div>
+
+        <button type="submit" class="auth-btn">
+          <i class="fas fa-sign-in-alt"></i>Sign In
+        </button>
+
+        <div class="switch-form">
+          Don't have an account? <a id="switchToSignUp">Sign Up</a>
+        </div>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="signUpForm" class="auth-form" style="display: none;">
+        <div class="form-header">
+          <h2>Create Account</h2>
+          <p>Join Anchor Trading today</p>
+        </div>
+
+        <div class="success-message" id="signUpSuccess"></div>
+
+        <div class="form-group">
+          <label for="signUpUsername">Username</label>
+          <input type="text" id="signUpUsername" placeholder="Choose a username" required>
+          <div class="error-message" id="signUpUsernameError"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="signUpEmail">Email Address</label>
+          <input type="email" id="signUpEmail" placeholder="you@example.com" required>
+          <div class="error-message" id="signUpEmailError"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="signUpPassword">Password</label>
+          <input type="password" id="signUpPassword" placeholder="Create a strong password" required>
+          <div class="error-message" id="signUpPasswordError"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="signUpConfirmPassword">Confirm Password</label>
+          <input type="password" id="signUpConfirmPassword" placeholder="Confirm your password" required>
+          <div class="error-message" id="signUpConfirmPasswordError"></div>
+        </div>
+
+        <button type="submit" class="auth-btn">
+          <i class="fas fa-user-plus"></i>Create Account
+        </button>
+
+        <div class="switch-form">
+          Already have an account? <a id="switchToSignIn">Sign In</a>
+        </div>
+      </form>
+
+      <!-- Dashboard (shown after successful login) -->
+      <div id="authDashboard" class="auth-dashboard">
+        <h2><i class="fas fa-check-circle"></i>Welcome to Anchor Trading!</h2>
+        <p id="welcomeMessage"></p>
+        <p style="color: var(--primary); font-weight: 600;">✓ Authentication successful</p>
+        <p style="margin-top: 20px; color: var(--gray); font-size: 0.9em;">This is a demo. In the full version, you'll access your trading dashboard with $10,000 in virtual funds to practice trading.</p>
+        <button class="auth-btn logout-btn" id="authLogoutBtn">
+          <i class="fas fa-sign-out-alt"></i>Logout
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <p>&copy; 2023 Anchor Trading. All rights reserved. | Crypto Trading Simulator</p>
+  </div>
+</footer>
+
+<script>
+  // Global variables
+  let currentUser = null;
+  let users = {};
+
+  // Page Navigation
+  document.addEventListener('DOMContentLoaded', function() {
+    const navLinks = document.querySelectorAll('.nav-link');
+    const pages = document.querySelectorAll('.page');
+    const homeLink = document.getElementById('homeLink');
+    const nav = document.querySelector('nav ul');
+
+    // Set active page
+    function setActivePage(pageId) {
+      pages.forEach(page => {
+        page.classList.remove('active');
+        if (page.id === pageId) {
+          page.classList.add('active');
+        }
+      });
+
+      // Update active nav link
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('data-page') === pageId) {
+          link.classList.add('active');
+        }
+      });
+    }
+
+    // Navigation event listeners
+    navLinks.forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        const pageId = this.getAttribute('data-page');
+        setActivePage(pageId);
+        window.scrollTo(0, 0);
+      });
+    });
+
+    // Home logo link
+    homeLink.addEventListener('click', function() {
+      // If user is logged in, redirect to dashboard
+      if (currentUser) {
+        setActivePage('dashboard');
+      } else {
+        setActivePage('home');
+      }
+      window.scrollTo(0, 0);
+    });
+
+    // Contact form submission
+    const contactForm = document.getElementById('contactForm');
+    if (contactForm) {
+      contactForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        alert('Thank you for your message! We will get back to you soon.');
+        contactForm.reset();
+      });
+    }
+
+    // Header scroll effect
+    window.addEventListener('scroll', function() {
+      const header = document.querySelector('header');
+      if (window.scrollY > 50) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    });
+
+    // Connect Wallet button
+    const connectWalletBtn = document.getElementById('connectWalletBtn');
+    if (connectWalletBtn) {
+      connectWalletBtn.addEventListener('click', function() {
+        alert('Wallet connection functionality would be implemented here in a real application.');
+      });
+    }
+  });
+
+  // Login/Signup Functionality
+  document.addEventListener('DOMContentLoaded', function() {
+    // DOM Elements
+    const authModal = document.getElementById('authModal');
+    const closeModal = document.getElementById('closeModal');
+    const loginBtn = document.getElementById('loginBtn');
+    const signupBtn = document.getElementById('signupBtn');
+    const heroLoginBtn = document.getElementById('heroLoginBtn');
+    const heroSignupBtn = document.getElementById('heroSignupBtn');
+    const authButtons = document.getElementById('authButtons');
+
+    const signInForm = document.getElementById('signInForm');
+    const signUpForm = document.getElementById('signUpForm');
+    const authDashboard = document.getElementById('authDashboard');
+    const switchToSignUp = document.getElementById('switchToSignUp');
+    const switchToSignIn = document.getElementById('switchToSignIn');
+    const authLogoutBtn = document.getElementById('authLogoutBtn');
+
+    // Update UI based on authentication state
+    function updateAuthUI() {
+      const nav = document.querySelector('nav ul');
+      const dashboardLink = document.querySelector('li a[data-page="dashboard"]');
+      const homeLink = document.querySelector('li a[data-page="home"]');
+
+      if (currentUser) {
+        // User is logged in
+        authButtons.innerHTML = `
+          <button class="btn btn-secondary" id="signOutBtn">
+            <i class="fas fa-sign-out-alt"></i>SIGN OUT
+          </button>
+        `;
+
+        // Add dashboard link if it doesn't exist
+        if (!dashboardLink) {
+          const dashboardLi = document.createElement('li');
+          dashboardLi.innerHTML = `
+            <a href="#" class="nav-link" data-page="dashboard">Dashboard</a>
+          `;
+          nav.appendChild(dashboardLi);
+
+          // Add event listener to the new dashboard link
+          dashboardLi.querySelector('a').addEventListener('click', function(e) {
+            e.preventDefault();
+            setActivePage('dashboard');
+            window.scrollTo(0, 0);
+          });
+        }
+
+        // Hide home page when logged in
+        if (homeLink) {
+          homeLink.style.display = 'none';
+        }
+
+        // Add event listener to sign out button
+        document.getElementById('signOutBtn').addEventListener('click', signOut);
+      } else {
+        // User is logged out
+        authButtons.innerHTML = `
+          <button class="btn btn-outline" id="loginBtn">
+            <i class="fas fa-sign-in-alt"></i>LOGIN
+          </button>
+          <button class="btn btn-primary" id="signupBtn">
+            <i class="fas fa-user-plus"></i>SIGN UP
+          </button>
+        `;
+
+        // Remove dashboard link if it exists
+        if (dashboardLink) {
+          dashboardLink.parentElement.remove();
+        }
+
+        // Show home page when logged out
+        const homeLink = document.querySelector('li a[data-page="home"]');
+        if (homeLink) {
+          homeLink.style.display = 'flex';
+        }
+
+        // Re-add event listeners to login/signup buttons
+        document.getElementById('loginBtn').addEventListener('click', openLoginModal);
+        document.getElementById('signupBtn').addEventListener('click', openSignupModal);
+      }
+    }
+
+    // Sign out function
+    function signOut() {
+      currentUser = null;
+      updateAuthUI();
+      setActivePage('home');
+      authModal.classList.remove('active');
+    }
+
+    // Open modal functions
+    function openLoginModal() {
+      authModal.classList.add('active');
+      signInForm.style.display = 'block';
+      signUpForm.style.display = 'none';
+      authDashboard.classList.remove('active');
+      clearErrors();
+    }
+
+    function openSignupModal() {
+      authModal.classList.add('active');
+      signInForm.style.display = 'none';
+      signUpForm.style.display = 'block';
+      authDashboard.classList.remove('active');
+      clearErrors();
+    }
+
+    // Event listeners for opening modal
+    loginBtn.addEventListener('click', openLoginModal);
+    heroLoginBtn.addEventListener('click', openLoginModal);
+    signupBtn.addEventListener('click', openSignupModal);
+    heroSignupBtn.addEventListener('click', openSignupModal);
+
+    // Close modal
+    closeModal.addEventListener('click', () => {
+      authModal.classList.remove('active');
+    });
+
+    // Switch between forms
+    switchToSignUp.addEventListener('click', (e) => {
+      e.preventDefault();
+      signInForm.style.display = 'none';
+      signUpForm.style.display = 'block';
+      clearErrors();
+    });
+
+    switchToSignIn.addEventListener('click', (e) => {
+      e.preventDefault();
+      signUpForm.style.display = 'none';
+      signInForm.style.display = 'block';
+      clearErrors();
+    });
+
+    // Sign Up Handler
+    signUpForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearErrors();
+
+      const username = document.getElementById('signUpUsername').value.trim();
+      const email = document.getElementById('signUpEmail').value.trim().toLowerCase();
+      const password = document.getElementById('signUpPassword').value;
+      const confirmPassword = document.getElementById('signUpConfirmPassword').value;
+
+      let isValid = true;
+
+      // Validation
+      if (username.length < 3) {
+        showError('signUpUsernameError', 'Username must be at least 3 characters');
+        isValid = false;
+      }
+
+      if (!isValidEmail(email)) {
+        showError('signUpEmailError', 'Please enter a valid email address');
+        isValid = false;
+      }
+
+      if (users[email]) {
+        showError('signUpEmailError', 'This email is already registered');
+        isValid = false;
+      }
+
+      if (password.length < 6) {
+        showError('signUpPasswordError', 'Password must be at least 6 characters');
+        isValid = false;
+      }
+
+      if (password !== confirmPassword) {
+        showError('signUpConfirmPasswordError', 'Passwords do not match');
+        isValid = false;
+      }
+
+      if (isValid) {
+        // Create user
+        users[email] = {
+          username: username,
+          email: email,
+          password: password
+        };
+
+        // Show success message
+        const successMsg = document.getElementById('signUpSuccess');
+        successMsg.textContent = '✓ Account created successfully! You can now sign in.';
+        successMsg.classList.add('show');
+
+        // Clear form
+        signUpForm.reset();
+
+        // Switch to sign in after 2 seconds
+        setTimeout(() => {
+          successMsg.classList.remove('show');
+          switchToSignIn.click();
+        }, 2000);
+      }
+    });
+
+    // Sign In Handler
+    signInForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearErrors();
+
+      const email = document.getElementById('signInEmail').value.trim().toLowerCase();
+      const password = document.getElementById('signInPassword').value;
+
+      let isValid = true;
+
+      if (!isValidEmail(email)) {
+        showError('signInEmailError', 'Please enter a valid email address');
+        isValid = false;
+      }
+
+      if (!users[email]) {
+        showError('signInEmailError', 'No account found with this email');
+        isValid = false;
+      } else if (users[email].password !== password) {
+        showError('signInPasswordError', 'Incorrect password');
+        isValid = false;
+      }
+
+      if (isValid) {
+        // Login successful
+        currentUser = users[email];
+        showAuthDashboard();
+        updateAuthUI();
+        // Redirect to dashboard after login
+        setTimeout(() => {
+          authModal.classList.remove('active');
+          setActivePage('dashboard');
+        }, 1500);
+      }
+    });
+
+    // Logout Handler
+    authLogoutBtn.addEventListener('click', () => {
+      signOut();
+    });
+
+    // Helper Functions
+    function showError(elementId, message) {
+      const errorElement = document.getElementById(elementId);
+      errorElement.textContent = message;
+      errorElement.classList.add('show');
+    }
+
+    function clearErrors() {
+      const errorMessages = document.querySelectorAll('.error-message');
+      errorMessages.forEach(el => {
+        el.classList.remove('show');
+        el.textContent = '';
+      });
+
+      const successMessages = document.querySelectorAll('.success-message');
+      successMessages.forEach(el => {
+        el.classList.remove('show');
+        el.textContent = '';
+      });
+    }
+
+    function isValidEmail(email) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return emailRegex.test(email);
+    }
+
+    function showAuthDashboard() {
+      signInForm.style.display = 'none';
+      authDashboard.classList.add('active');
+      document.getElementById('welcomeMessage').textContent =
+        `Hello, ${currentUser.username}! Your account (${currentUser.email}) is now active.`;
+    }
+
+    // Demo accounts for testing
+    users['demo@anchortrading.com'] = {
+      username: 'DemoTrader',
+      email: 'demo@anchortrading.com',
+      password: 'demo123'
+    };
+
+    // Initialize UI
+    updateAuthUI();
+  });
+
+  // Helper function to set active page (needed for dashboard navigation)
+  function setActivePage(pageId) {
+    const pages = document.querySelectorAll('.page');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    pages.forEach(page => {
+      page.classList.remove('active');
+      if (page.id === pageId) {
+        page.classList.add('active');
+      }
+    });
+
+    // Update active nav link
+    navLinks.forEach(link => {
+      link.classList.remove('active');
+      if (link.getAttribute('data-page') === pageId) {
+        link.classList.add('active');
+      }
+    });
+  }
+</script>
+</body>
+</html>

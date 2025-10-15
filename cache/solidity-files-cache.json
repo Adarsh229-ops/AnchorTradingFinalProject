@@ -1,0 +1,40 @@
+{
+  "_format": "hh-sol-cache-2",
+  "files": {
+    "/Users/harpreetsingh/Documents/Adarshpreet Programming/AnchorTrading/contracts/AnchorTrading.sol": {
+      "lastModificationDate": 1760287243622,
+      "contentHash": "e2285951d2fe4dfbb6f182092cc0ef35",
+      "sourceName": "contracts/AnchorTrading.sol",
+      "solcConfig": {
+        "version": "0.8.19",
+        "settings": {
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.19"
+      ],
+      "artifacts": [
+        "AnchorTrading"
+      ]
+    }
+  }
+}
